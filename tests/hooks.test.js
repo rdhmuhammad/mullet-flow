@@ -52,6 +52,12 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ponytail-hooks-'));
 // Runs on normal exit and on assertion-throw exit; force makes it idempotent.
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
 
+// Isolate from the developer's own ~/.config/ponytail or %APPDATA%\ponytail settings.
+process.env.XDG_CONFIG_HOME = path.join(temp, 'xdg');
+process.env.APPDATA = path.join(temp, 'appdata');
+delete process.env.PONYTAIL_DEFAULT_MODE;
+delete process.env.PONYTAIL_BRAIN_DIR;
+
 const home = path.join(temp, 'home');
 const pluginData = path.join(temp, 'plugin-data');
 fs.mkdirSync(home, { recursive: true });

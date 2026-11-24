@@ -47,3 +47,5 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 | **ultra** | Also question the request: before building, push back on any part the need does not justify. |
 | **max** | The rules above + Brain: after understanding the plan, index and read matched Brain docs (`patterns/`, `architecture/`, `snippets/`, `configs/`, conditional `rules/`), enforce `rules/`, and cite `Brain applied: <docs or none>`. |
 | **ultra-max** | Combine **ultra** (also question the request and push back on any part the need does not justify) with **max** (index and read matched Brain docs, enforce `rules/`, and cite `Brain applied: <docs or none>`). |
+
+For `max`/`ultra-max`, resolve Brain from `PONYTAIL_BRAIN_DIR`, `%APPDATA%\ponytail\config.json` / `~/.config/ponytail/config.json` (`brainDir`), and `./brain/`; check matched Brain docs *during* Plan mode before finalizing a plan, and include the active level + Brain instructions/paths in every Swarm worker `brief`.

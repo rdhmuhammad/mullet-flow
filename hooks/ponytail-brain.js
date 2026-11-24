@@ -11,7 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getBrainDir, getLocalBrainDir, writeBrainDir } = require('./ponytail-config');
+const { getBrainDir, getBrainLimits, getLocalBrainDir, writeBrainDir } = require('./ponytail-config');
 
 const BRAIN_FOLDERS = ['rules', 'patterns', 'architecture', 'snippets', 'configs'];
 const REQUIRED_FIELDS = ['title', 'tags', 'when'];
@@ -19,11 +19,11 @@ const MAX_WALK_DEPTH = 4;
 const HEADER_BYTE_LIMIT = 4096;
 
 function getMaxFlatDocs() {
-  return Number(process.env.PONYTAIL_BRAIN_MAX_DOCS || 40);
+  return getBrainLimits().maxDocs;
 }
 
 function getCharBudget() {
-  return Number(process.env.PONYTAIL_BRAIN_CHARS || 4000);
+  return getBrainLimits().charBudget;
 }
 
 function readHeader(filePath, byteLimit = HEADER_BYTE_LIMIT) {
@@ -177,10 +177,11 @@ function buildBrainContext(cwd = process.cwd()) {
   const lines = [
     '## Brain Workflow',
     '',
-    '1. Understand the plan first. Before writing code, check the Brain Index below against your plan (`tags` and `when`).',
-    '2. Grab specific knowledge: read every matching `.md` file from the Brain Index (including conditional `rules/`) before writing code.',
+    '1. Understand the plan first. Before writing code (or finalizing a plan in Plan mode), check the Brain Index below against your plan (`tags` and `when`).',
+    '2. Grab specific knowledge: read every matching `.md` file from the Brain Index (including conditional `rules/`) before finalizing a plan or writing code.',
     '3. Enforce Brain rules: `rules/` and matched Brain patterns/architecture/configs take precedence over generic YAGNI rules when they conflict.',
-    '4. End your reply with `Brain applied: <comma-separated folder/file.md list, or none>` right before the skipped/risk line.',
+    '4. In Swarm mode, include the active level and relevant Brain doc paths/tags in every worker brief so fresh workers apply them.',
+    '5. End your reply with `Brain applied: <comma-separated folder/file.md list, or none>` right before the skipped/risk line.',
   ];
 
   if (alwaysRules.length) {

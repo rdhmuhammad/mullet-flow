@@ -45,6 +45,13 @@ Clone or link into your extensions directory or install dependencies:
 npm install
 ```
 
+### Antigravity (2.0 / IDE / CLI)
+Clone and install as a global Antigravity plugin (wires `rules/AGENTS.md`, `hooks.json`, and `skills/` across chats, Plan mode, and Swarm workers):
+```bash
+git clone https://github.com/rdhmuhammad/mullet-flow
+node mullet-flow/scripts/antigravity.js install --mode ultra-max --brain-dir /path/to/brain --clean-skills
+```
+
 ### Any Other Agent (Cursor, Windsurf, Copilot, Cline, Gemini)
 Copy [`AGENTS.md`](AGENTS.md) into your project root, or configure [`skills/ponytail/SKILL.md`](skills/ponytail/SKILL.md) as a custom skill. See **[INSTALL.md](INSTALL.md)** for step-by-step instructions.
 
@@ -72,6 +79,18 @@ Set or switch the intensity mode anytime in your conversation:
 | `/ponytail-debt` | Collects `shortcut:` comments into a prioritized debt ledger. |
 | `/ponytail-gain` | Shows measured reduction in code, cost, and latency. |
 | `/ponytail-help` | Quick reference card for modes and commands. |
+
+### Mode Switching & Scoping (What Happens When You Change Modes)
+
+Use `/ponytail <level>` or `/mullet-flow <level>` (`lite | full | ultra | max | ultra-max | off`) for the current chat, `/ponytail default <level>` to persist a new global default, or `PONYTAIL_DEFAULT_MODE=<level>` to override via environment variable.
+
+Keep these side effects in mind when changing modes:
+1. **Session switches stay local to the current chat**: Running `/mullet-flow ultra` or `/ponytail off` only updates that conversation. New chats, Plan mode sessions, and newly spawned **Swarm workers** still start at `defaultMode` unless you run `/ponytail default <level>` or pass the active mode in each worker brief.
+2. **`default <level>` affects future sessions, not open ones**: It writes `defaultMode` to `~/.config/ponytail/config.json` (`%APPDATA%\ponytail\config.json` on Windows); already-open chats and running Swarm workers keep their active session level until switched or restarted.
+3. **`PONYTAIL_DEFAULT_MODE` overrides `config.json`**: If that env var is set, `/ponytail default <level>` updates `config.json` but new sessions still read the env var until it is changed or unset.
+4. **Brain injection only runs in `max` and `ultra-max`**: Switching down to `lite`, `full`, `ultra`, or `off` stops Brain index/rule injection for that session (static workspace `AGENTS.md` rules still apply). Switching up to `max` or `ultra-max` enforces Brain `rules/` above generic YAGNI rules and adds `Brain applied: ...` citations.
+5. **Large Brain libraries roll up or omit entries past budget**: Above `brainMaxDocs` (default `40`) or `brainChars` (default `4000`), subfolders roll up and trailing entries are omitted—raise `brainChars` in `config.json` (or `PONYTAIL_BRAIN_CHARS` / `--brain-chars`) if docs are skipped.
+6. **Instruction-only installs ignore mode commands**: Plain `AGENTS.md` / rule-file or skill-only setups without lifecycle hooks cannot track or persist mode switches across turns.
 
 ---
 

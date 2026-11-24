@@ -112,13 +112,24 @@ Qoder auto-loads `AGENTS.md` from the repo root as always-on context, so running
 
 For full plugin-tier support (automatic mode activation + ruleset injection on every prompt), install ponytail as a Qoder plugin (`qodercli plugins install <path-to-ponytail>`): the manifest loads [`hooks/qoder-hooks.json`](hooks/qoder-hooks.json) and Qoder fills in `${QODER_PLUGIN_ROOT}`. Without the plugin, copy those hooks into your `.qoder/settings.json` and replace `${QODER_PLUGIN_ROOT}` with the path to your ponytail checkout. Qoder's `UserPromptSubmit` hook activates the default mode on first prompt and injects the ruleset every turn; `PreToolUse` with `task|Task` matcher injects the ruleset into subagents. Level switches (`/ponytail lite|full|ultra|off`) work automatically.
 
-## Antigravity CLI
+## Antigravity (2.0 / IDE / CLI)
+
+Clone and wire the native Antigravity plugin (`plugin.json`, root `hooks.json`, `rules/AGENTS.md`, `skills/`) with one configurable command:
 
 ```bash
-agy plugin install https://github.com/DietrichGebert/ponytail
+git clone https://github.com/rdhmuhammad/mullet-flow
+node mullet-flow/scripts/antigravity.js install --mode ultra-max --brain-dir /path/to/brain
 ```
 
-Installs the six skills, and Antigravity turns the `/ponytail` commands into skills as well, so you [call them as slash commands](https://www.antigravity.google/docs/skills#slash-command-conversion) such as `/ponytail-review`. No lifecycle hooks, so levels don't persist. For the always-on ruleset, copy [`AGENTS.md`](AGENTS.md) into your project; Antigravity [reads it as workspace rules](https://www.antigravity.google/docs/rules). Install verified with Antigravity CLI 1.3.3.
+This installs the plugin into `~/.gemini/config/plugins/mullet-flow` (use `--clean-skills` to remove duplicate loose `ponytail*` skills, `--link` to symlink on POSIX, and `uninstall` to remove) and persists `defaultMode` and `brainDir` in `~/.config/ponytail/config.json` (`%APPDATA%\ponytail\config.json` on Windows). Antigravity then loads `rules/AGENTS.md` and `hooks/ponytail-antigravity.js` (`SessionStart` + `PreInvocation`) across normal chat, Plan mode, and every Swarm worker automatically.
+
+Or install via CLI and configure in chat with `/ponytail default ultra-max` and `/ponytail brain path <dir>`:
+
+```bash
+agy plugin install https://github.com/rdhmuhammad/mullet-flow
+```
+
+Installs the plugin skills, `rules/AGENTS.md`, and root `hooks.json`, and Antigravity turns the `/ponytail` commands into slash commands such as `/ponytail-review`. For workspace-only rules without the global plugin, copy [`AGENTS.md`](AGENTS.md) into your project; Antigravity [reads it as workspace rules](https://www.antigravity.google/docs/rules).
 
 ## Hermes Agent
 

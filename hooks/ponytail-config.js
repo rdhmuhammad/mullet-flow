@@ -39,7 +39,7 @@ function normalizePersistedMode(mode) {
 // message to be the command, ignoring case and trailing punctuation.
 function isDeactivationCommand(text) {
   const t = String(text || '').trim().toLowerCase().replace(/[.!?\s]+$/, '');
-  return t === 'stop ponytail' || t === 'normal mode';
+  return t === 'stop ponytail' || t === 'stop mullet-flow' || t === 'normal mode';
 }
 
 // ponytail: only embed the plugin install path in a statusline shell command when
@@ -187,6 +187,53 @@ function writeDefaultMode(mode) {
   return normalized;
 }
 
+function parsePonytailCommand(rawText, options = {}) {
+  const rawPrompt = String(rawText || '').trim();
+  const prompt = rawPrompt.toLowerCase();
+  if (/^[/@$](?:ponytail|mullet-flow|mullet-brain)/.test(prompt)) {
+    const rawParts = rawPrompt.split(/\s+/);
+    const parts = prompt.split(/\s+/);
+    const cmd = parts[0].replace(/^[@$]/, '/');
+    const arg = parts[1] || '';
+
+    if (cmd === '/ponytail' || cmd === '/ponytail:ponytail' || cmd === '/mullet-flow') {
+      if (arg === 'default') return { type: 'default', mode: parts[2] };
+      if (arg === 'band') return { type: 'band', sub: parts[2] };
+      if (arg === 'brain') return { type: 'brain', args: rawParts.slice(2).join(' ') };
+      if (arg === 'off') return { type: 'off' };
+      const mode = normalizeMode(arg);
+      if (mode) return { type: 'mode', mode };
+      if (arg === '') return { type: 'bare' };
+      return { type: 'unknown', arg };
+    }
+
+    if (options.allowBrainAlias && (cmd === '/ponytail-brain' || cmd === '/mullet-brain' || cmd === '/ponytail:ponytail-brain')) {
+      return { type: 'brain', args: rawParts.slice(1).join(' ') };
+    }
+  }
+  if (isDeactivationCommand(prompt)) return { type: 'off' };
+  return null;
+}
+
+function readConfigJson() {
+  try {
+    const config = JSON.parse(fs.readFileSync(getConfigPath(), 'utf8').replace(/^\uFEFF/, ''));
+    return config && typeof config === 'object' && !Array.isArray(config) ? config : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function getBrainLimits() {
+  const config = readConfigJson();
+  const maxDocs = Number(process.env.PONYTAIL_BRAIN_MAX_DOCS || config.brainMaxDocs || 40);
+  const charBudget = Number(process.env.PONYTAIL_BRAIN_CHARS || config.brainChars || 4000);
+  return {
+    maxDocs: Number.isFinite(maxDocs) && maxDocs > 0 ? maxDocs : 40,
+    charBudget: Number.isFinite(charBudget) && charBudget > 0 ? charBudget : 4000,
+  };
+}
+
 module.exports = {
   DEFAULT_MODE,
   VALID_MODES,
@@ -206,5 +253,7 @@ module.exports = {
   normalizePersistedMode,
   isDeactivationCommand,
   writeBrainDir,
+  getBrainLimits,
+  parsePonytailCommand,
   writeDefaultMode,
 };

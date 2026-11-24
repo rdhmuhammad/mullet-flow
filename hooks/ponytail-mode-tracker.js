@@ -38,7 +38,7 @@ function finish() {
     // switch off a rule, so answer the command with the notice instead of
     // writing a mode the rule would contradict (#817). Ordinary prompts
     // stay silent as usual.
-    if (isCursor && (/^[/@$]ponytail/.test(prompt) || isDeactivationCommand(prompt))) {
+    if (isCursor && (/^[/@$](?:ponytail|mullet-flow)/.test(prompt) || isDeactivationCommand(prompt))) {
       const rule = cursorRulePath();
       if (rule) {
         writeHookOutput('UserPromptSubmit', readMode() || 'off', cursorRuleNotice(rule));
@@ -50,7 +50,7 @@ function finish() {
     let modeSwitched = false;
     let deactivated = false;
     let defaultNotice = '';
-    if (/^[/@$]ponytail/.test(prompt)) {
+    if (/^[/@$](?:ponytail|mullet-flow)/.test(prompt)) {
       const parts = prompt.split(/\s+/);
       const cmd = parts[0].replace(/^[@$]/, '/');
       const arg = parts[1] || '';
@@ -61,7 +61,7 @@ function finish() {
       // /ponytail-review is a one-shot skill, not a session level (#736).
       // Matching it here used to setMode('review'), which latched
       // INDEPENDENT_MODES for the rest of the session.
-      if (cmd === '/ponytail' || cmd === '/ponytail:ponytail') {
+      if (cmd === '/ponytail' || cmd === '/ponytail:ponytail' || cmd === '/mullet-flow') {
         // `/ponytail default <mode>` persists the default to config (survives
         // restarts). Plain switches stay session-scoped ("sticks until session
         // end"), so this is the only path that writes config. review is not a
